@@ -1,6 +1,11 @@
 Changes
 -------
 
+3.1.2 (unreleased)
+~~~~~~~~~~~~~~~~~~
+
+* Switched the build backend from setuptools to hatchling and moved the package to a ``src/`` layout.
+
 3.1.1 (2026-10-10)
 ~~~~~~~~~~~~~~~~~~
 

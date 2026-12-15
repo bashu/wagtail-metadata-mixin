@@ -3,7 +3,7 @@ SECRET_KEY = "DUMMY_SECRET_KEY"  # noqa: S105
 
 # Application definition
 
-PROJECT_APPS = ["wagtailmetadata.tests", "wagtailmetadata"]
+PROJECT_APPS = ["tests", "wagtailmetadata"]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -39,7 +39,7 @@ TEMPLATES = [
     },
 ]
 
-ROOT_URLCONF = "wagtailmetadata.tests.urls"
+ROOT_URLCONF = "tests.urls"
 
 
 # Database

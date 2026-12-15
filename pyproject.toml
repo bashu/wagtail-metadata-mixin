@@ -1,12 +1,13 @@
 [build-system]
-build-backend = "setuptools.build_meta"
-requires = [ "setuptools>=61" ]
+build-backend = "hatchling.build"
+requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
 
 [project]
 name = "wagtail-metadata-mixin"
 version = "3.1.1"
 description = "OpenGraph, Twitter Card and Schema.org snippet tags for Wagtail CMS pages"
 license = "MIT"
+license-files = [ "LICENSE" ]
 maintainers = [ { name = "Basil Shubin", email = "basil.shubin@gmail.com" } ]
 authors = [ { name = "Basil Shubin", email = "basil.shubin@gmail.com" } ]
 requires-python = ">=3.11"
@@ -55,13 +56,13 @@ dev = [
   "ruff==0.17.7",
 ]
 
-[tool.setuptools]
-packages.find.include = [ "wagtailmetadata*" ]
-packages.find.exclude = [ "example*", "wagtailmetadata.tests*" ]
-include-package-data = true
-package-data.wagtailmetadata = [ "locale/**/*" ]
-dynamic.readme = { file = [ "README.rst", "CHANGES.rst" ], content-type = "text/x-rst" }
-zip-safe = false
+[tool.hatch]
+metadata.hooks.fancy-pypi-readme.content-type = "text/x-rst"
+metadata.hooks.fancy-pypi-readme.fragments = [ { path = "README.rst" }, { text = "\n" }, { path = "CHANGES.rst" } ]
+# Compiled translations are git-ignored, so they must be forced into the distributions.
+build.artifacts = [ "src/wagtailmetadata/locale/**/*.mo" ]
+build.targets.wheel.packages = [ "src/wagtailmetadata" ]
+build.targets.sdist.only-include = [ "src", "CHANGES.rst", "README.rst" ]
 
 # ==== ruff ====
 [tool.ruff]
@@ -154,19 +155,13 @@ overrides = [
 ]
 
 [tool.django-stubs]
-django_settings_module = "wagtailmetadata.tests.settings"
+django_settings_module = "tests.settings"
 
-[tool.pytest]
-ini_options.minversion = "6.0"
-ini_options.python_files = [
-  "test_*.py",
-  "tests.py",
-]
 # ==== pytest ====
-ini_options.addopts = [ "--ds=wagtailmetadata.tests.settings", "--reuse-db", "--import-mode=importlib" ]
+[tool.pytest]
+ini_options.DJANGO_SETTINGS_MODULE = "tests.settings"
 
-# ==== Coverage ====
+# ==== coverage ====
 [tool.coverage]
 run.source = [ "wagtailmetadata" ]
-run.omit = [ "*/migrations/*", "*/tests/*" ]
 run.relative_files = true

@@ -11,7 +11,7 @@ from wagtail.images.models import Image
 from wagtail.images.tests.utils import get_test_image_file
 from wagtail.models import Site
 
-from wagtailmetadata.tests.models import SimplePage
+from tests.models import SimplePage
 
 
 class MetadataPageMixinTest(TestCase):
