@@ -138,6 +138,10 @@ lint.isort.sections.django = [ "django" ]
 [tool.pyproject-fmt]
 keep_full_version = true
 
+# ==== bandit ====
+[tool.bandit]
+exclude_dirs = [ "example", "tests" ]
+
 # ==== mypy ====
 [tool.mypy]
 ignore_missing_imports = true
