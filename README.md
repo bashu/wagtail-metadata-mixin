@@ -2,11 +2,11 @@
 
 [Full report](https://htmlpreview.github.io/?https://github.com/bashu/wagtail-metadata-mixin/blob/python-coverage-comment-action-data/htmlcov/index.html)
 
-| Name                            |    Stmts |     Miss |   Cover |   Missing |
-|-------------------------------- | -------: | -------: | ------: | --------: |
-| wagtailmetadata/\_\_init\_\_.py |        0 |        0 |    100% |           |
-| wagtailmetadata/models.py       |      172 |        4 |     98% |80, 92, 104, 107 |
-| **TOTAL**                       |  **172** |    **4** | **98%** |           |
+| Name                                |    Stmts |     Miss |   Cover |   Missing |
+|------------------------------------ | -------: | -------: | ------: | --------: |
+| src/wagtailmetadata/\_\_init\_\_.py |        0 |        0 |    100% |           |
+| src/wagtailmetadata/models.py       |      172 |        4 |     98% |80, 92, 104, 107 |
+| **TOTAL**                           |  **172** |    **4** | **98%** |           |
 
 
 ## Setup coverage badge
