@@ -275,7 +275,7 @@ class MetadataPageMixin(MetadataMixin, models.Model):
 
     _metadata = {
         "published_time": "published_time",
-        "modified_time": "latest_revision_created_at",
+        "modified_time": "last_published_at",
         "expiration_time": "expire_at",
     }
 
@@ -287,7 +287,7 @@ class MetadataPageMixin(MetadataMixin, models.Model):
         "url": "get_meta_url",
         "author": "get_author_name",
         "datePublished": "published_time",
-        "dateModified": "latest_revision_created_at",
+        "dateModified": "last_published_at",
     }
 
     class Meta:

@@ -28,6 +28,47 @@ def test_published_time(page: SimplePage) -> None:
 
 
 @pytest.mark.parametrize(
+    ("read_modified", "format_expected"),
+    [
+        pytest.param(
+            lambda meta: meta.modified_time,
+            lambda published_at: published_at,
+            id="opengraph",
+        ),
+        pytest.param(
+            lambda meta: json.loads(meta.as_json_ld())["dateModified"],
+            lambda published_at: published_at.isoformat(),
+            id="json_ld",
+        ),
+    ],
+)
+def test_modified_time_ignores_drafts(
+    page: SimplePage,
+    read_modified: Callable,
+    format_expected: Callable,
+) -> None:
+    page.save_revision().publish()
+    page.title = "Draft title"
+    page.save_revision()
+    live_page = SimplePage.objects.get(pk=page.pk)
+
+    meta = live_page.as_meta(RequestFactory().get("/"))
+
+    assert live_page.latest_revision_created_at != live_page.last_published_at
+    assert read_modified(meta) == format_expected(live_page.last_published_at)
+
+
+def test_modified_time_without_publication_is_left_out(page: SimplePage) -> None:
+    template = engines["django"].from_string('{% include "meta/meta.html" %}')
+
+    meta = page.as_meta(RequestFactory().get("/"))
+    html = template.render({"meta": meta})
+
+    assert meta.modified_time is None
+    assert "article:modified_time" not in html
+
+
+@pytest.mark.parametrize(
     ("flag", "setting", "default"),
     [
         pytest.param("use_og", "META_USE_OG_PROPERTIES", True, id="og"),
