@@ -84,6 +84,11 @@ Usage
 
         promote_panels = Page.promote_panels + MetadataPageMixin.panels
 
+``MetadataPageMixin`` must come before ``Page`` in the base classes. With
+``class CustomPage(Page, MetadataPageMixin)``, Wagtail's own ``get_context()`` runs
+instead of the mixin's, so ``meta`` never reaches the template and no tags are
+rendered. ``manage.py check`` warns about such models with ``wagtailmetadata.W001``
+when ``wagtailmetadata`` is in ``INSTALLED_APPS``.
 
 ``MetadataPageMixin`` already provides sensible defaults for every field (``title`` uses
 ``seo_title`` or ``title``, ``description`` uses ``search_description``, ``image`` uses

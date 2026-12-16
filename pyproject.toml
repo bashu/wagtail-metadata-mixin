@@ -4,7 +4,7 @@ requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
 
 [project]
 name = "wagtail-metadata-mixin"
-version = "3.1.4"
+version = "3.2.0"
 description = "OpenGraph, Twitter Card and Schema.org snippet tags for Wagtail CMS pages"
 license = "MIT"
 license-files = [ "LICENSE" ]
