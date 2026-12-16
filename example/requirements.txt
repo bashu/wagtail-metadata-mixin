@@ -1,3 +1,0 @@
-Django >= 6.0, < 7.0
-wagtail >= 7.2, < 9.0
-django-meta >= 2.5.0  # https://github.com/nephila/django-meta

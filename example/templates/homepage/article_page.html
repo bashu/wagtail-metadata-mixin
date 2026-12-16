@@ -1,9 +1,20 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags %}
+{% load wagtailcore_tags wagtailimages_tags %}
 
 {% block content %}
-    <article>
-        <h1>{{ page.title }}</h1>
-        {{ page.body|richtext }}
-    </article>
+  <a href="{% pageurl page.get_parent %}"
+     class="text-sm font-medium text-slate-500 hover:text-indigo-600">← All articles</a>
+  <article class="mt-6">
+    <header>
+      {% if page.first_published_at %}
+        <time datetime="{{ page.first_published_at|date:'c' }}"
+              class="text-sm text-slate-500">{{ page.first_published_at|date:"N j, Y" }}</time>
+      {% endif %}
+      <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{{ page.title }}</h1>
+    </header>
+    {% if page.search_image %}
+      {% image page.search_image fill-1200x630 class="mt-8 aspect-[1200/630] w-full rounded-xl object-cover shadow-sm" %}
+    {% endif %}
+    <div class="richtext mt-8">{{ page.body|richtext }}</div>
+  </article>
 {% endblock %}

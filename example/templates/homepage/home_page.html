@@ -1,12 +1,36 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags %}
+{% load wagtailcore_tags wagtailimages_tags %}
 
 {% block content %}
-    <h1>{{ page.title }}</h1>
-
-    <ul>
-        {% for child in page.get_children.live %}
-            <li><a href="{% pageurl child %}">{{ child.title }}</a></li>
-        {% endfor %}
-    </ul>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ page.title }}</h1>
+  {% if page.search_description %}
+    <p class="mt-3 text-lg text-slate-600">{{ page.search_description }}</p>
+  {% endif %}
+  <div class="mt-10 space-y-6">
+    {% for article in articles %}
+      <article class="group relative flex gap-5 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300">
+        {% if article.search_image %}
+          {% image article.search_image fill-160x160 class="size-24 shrink-0 rounded-lg object-cover sm:size-32" %}
+        {% endif %}
+        <div class="min-w-0 flex-1">
+          {% if article.first_published_at %}
+            <time datetime="{{ article.first_published_at|date:'c' }}"
+                  class="text-sm text-slate-500">{{ article.first_published_at|date:"N j, Y" }}</time>
+          {% endif %}
+          <h2 class="mt-1 text-xl font-semibold tracking-tight group-hover:text-indigo-600">
+            {# The stretched link makes the whole card clickable. #}
+            <a href="{% pageurl article %}" class="after:absolute after:inset-0">{{ article.title }}</a>
+          </h2>
+          <p class="mt-2 line-clamp-3 text-slate-600">{{ article.get_meta_description }}</p>
+          <span class="mt-3 inline-block text-sm font-medium text-indigo-600">Read more →</span>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rounded-xl border-2 border-dashed border-slate-300 p-10 text-center text-slate-500">
+        <p>No articles yet.</p>
+        <a href="{% url 'wagtailadmin_pages:add_subpage' page.id %}"
+           class="mt-3 inline-block font-medium text-indigo-600 hover:underline">Add one in the admin</a>
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}
