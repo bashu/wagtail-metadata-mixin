@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "wagtail.users",
     "wagtail.images",
     "wagtail.admin",
+    "wagtail.contrib.routable_page",
     "meta",
     *PROJECT_APPS,
 ]

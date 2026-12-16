@@ -5,6 +5,7 @@ from collections.abc import Callable
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.template import engines
+from django.test import Client
 from django.test import RequestFactory
 from django.utils import timezone
 
@@ -13,6 +14,7 @@ from pytest_django.fixtures import Settings
 from wagtail.images.models import Image
 from wagtail.models import Site
 
+from tests.models import RoutableMetadataPage
 from tests.models import SimplePage
 
 
@@ -330,11 +332,27 @@ def test_build_absolute_uri_without_site_raises(page: SimplePage, site: Site) ->
 
 
 def test_get_context(page: SimplePage) -> None:
-    context = page.get_context(RequestFactory().get("/"))
+    request = RequestFactory().get("/")
+
+    context = page.get_context(request)
 
     meta = context["meta"]
     assert meta.title == page.title
     assert meta.url == page.get_meta_url()
+    assert context["page"] is page
+    assert context["request"] is request
+
+
+def test_get_context_passes_route_arguments_on(site: Site, client: Client) -> None:
+    page = site.root_page.add_child(
+        instance=RoutableMetadataPage(title="Routable Page"),
+    )
+
+    response = client.get(f"{page.url}year/2024/")
+
+    assert response.status_code == 200  # noqa: PLR2004
+    assert response.context["route_kwargs"] == {"year": 2024}
+    assert "meta" in response.context
 
 
 JSON_LD_PATTERN = re.compile(

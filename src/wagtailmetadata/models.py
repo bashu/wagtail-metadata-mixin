@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
@@ -242,8 +244,14 @@ class MetadataMixin(ModelMeta):
         meta.__class__ = HtmlSafeMeta
         return meta
 
-    def get_context(self, request):
-        context = super().get_context(request)
+    def get_context(
+        self,
+        request: HttpRequest,
+        *args: Any,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Add the metadata object to the template context."""
+        context = super().get_context(request, *args, **kwargs)
         context[self.context_meta_name] = self.as_meta(request)
         return context
 

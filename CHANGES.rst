@@ -1,6 +1,13 @@
 Changes
 -------
 
+3.1.4 (unreleased)
+~~~~~~~~~~~~~~~~~~
+
+* Fixed ``get_context()`` to accept the extra arguments Wagtail passes to it and pass
+  them on, so routable page routes that render with arguments no longer fail with
+  ``TypeError``.
+
 3.1.3 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
 
