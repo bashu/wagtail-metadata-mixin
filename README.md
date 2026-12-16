@@ -5,8 +5,8 @@
 | Name                                |    Stmts |     Miss |   Cover |   Missing |
 |------------------------------------ | -------: | -------: | ------: | --------: |
 | src/wagtailmetadata/\_\_init\_\_.py |        0 |        0 |    100% |           |
-| src/wagtailmetadata/models.py       |      182 |        4 |     98% |96, 108, 120, 123 |
-| **TOTAL**                           |  **182** |    **4** | **98%** |           |
+| src/wagtailmetadata/models.py       |      185 |        4 |     98% |96, 108, 120, 123 |
+| **TOTAL**                           |  **185** |    **4** | **98%** |           |
 
 
 ## Setup coverage badge
