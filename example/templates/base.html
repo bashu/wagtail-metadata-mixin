@@ -1,11 +1,53 @@
 {% load meta %}<!DOCTYPE html>
-<html {% meta_namespaces_schemaorg %}>
-<head {% meta_namespaces %}>
-    <meta charset="utf-8">
-    <title>{% block title %}{{ page.title }}{% endblock %}</title>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" {% meta_namespaces_schemaorg %}>
+  <head {% meta_namespaces %}>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}{{ page.seo_title|default:page.title }}{% endblock %}</title>
     {% include "meta/meta.html" %}
-</head>
-<body>
-    {% block content %}{% endblock %}
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      /* Rich text comes from the editor as plain HTML, so it is styled here. */
+      .richtext {
+        @apply space-y-5 text-lg leading-relaxed text-slate-700;
+      }
+      .richtext h2 {
+        @apply pt-4 text-2xl font-semibold tracking-tight text-slate-900;
+      }
+      .richtext h3 {
+        @apply pt-2 text-xl font-semibold text-slate-900;
+      }
+      .richtext a {
+        @apply font-medium text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:decoration-indigo-600;
+      }
+      .richtext ul {
+        @apply list-disc space-y-1 pl-6;
+      }
+      .richtext ol {
+        @apply list-decimal space-y-1 pl-6;
+      }
+      .richtext blockquote {
+        @apply border-l-4 border-slate-300 pl-4 italic text-slate-600;
+      }
+      .richtext img {
+        @apply h-auto max-w-full rounded-lg;
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-3xl items-baseline justify-between gap-4 px-4 py-5">
+        <a href="/" class="text-lg font-semibold tracking-tight hover:text-indigo-600">wagtail-metadata-mixin</a>
+        <span class="hidden text-sm text-slate-500 sm:inline">OpenGraph, Twitter Card and Schema.org tags for Wagtail</span>
+      </div>
+    </header>
+    <main id="content" class="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-3xl px-4 py-6 text-sm text-slate-500">
+        View the page source to see the metadata tags the mixin renders.
+      </div>
+    </footer>
+  </body>
 </html>

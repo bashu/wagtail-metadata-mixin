@@ -1,7 +1,7 @@
 Changes
 -------
 
-3.1.2 (unreleased)
+3.1.2 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
 
 * Added Wagtail 8.1 support.
