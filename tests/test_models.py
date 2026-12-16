@@ -5,14 +5,17 @@ from collections.abc import Callable
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.template import engines
+from django.test import Client
 from django.test import RequestFactory
 from django.utils import timezone
 
 import pytest
+from meta import utils as meta_utils
 from pytest_django.fixtures import Settings
 from wagtail.images.models import Image
 from wagtail.models import Site
 
+from tests.models import RoutableMetadataPage
 from tests.models import SimplePage
 
 
@@ -22,6 +25,47 @@ def test_published_time(page: SimplePage) -> None:
     page.go_live_at = timezone.now()
 
     assert page.published_time == page.go_live_at
+
+
+@pytest.mark.parametrize(
+    ("read_modified", "format_expected"),
+    [
+        pytest.param(
+            lambda meta: meta.modified_time,
+            lambda published_at: published_at,
+            id="opengraph",
+        ),
+        pytest.param(
+            lambda meta: json.loads(meta.as_json_ld())["dateModified"],
+            lambda published_at: published_at.isoformat(),
+            id="json_ld",
+        ),
+    ],
+)
+def test_modified_time_ignores_drafts(
+    page: SimplePage,
+    read_modified: Callable,
+    format_expected: Callable,
+) -> None:
+    page.save_revision().publish()
+    page.title = "Draft title"
+    page.save_revision()
+    live_page = SimplePage.objects.get(pk=page.pk)
+
+    meta = live_page.as_meta(RequestFactory().get("/"))
+
+    assert live_page.latest_revision_created_at != live_page.last_published_at
+    assert read_modified(meta) == format_expected(live_page.last_published_at)
+
+
+def test_modified_time_without_publication_is_left_out(page: SimplePage) -> None:
+    template = engines["django"].from_string('{% include "meta/meta.html" %}')
+
+    meta = page.as_meta(RequestFactory().get("/"))
+    html = template.render({"meta": meta})
+
+    assert meta.modified_time is None
+    assert "article:modified_time" not in html
 
 
 @pytest.mark.parametrize(
@@ -262,6 +306,48 @@ def test_get_meta_site_name_with_settings(
     assert page.get_meta_site_name() == "Site Name"
 
 
+@pytest.mark.parametrize(
+    ("site_name", "expected"),
+    [
+        pytest.param("Example", "Example", id="request_site_named"),
+        pytest.param("", "Fallback", id="request_site_unnamed"),
+    ],
+)
+def test_get_meta_site_name_with_request(
+    page: SimplePage,
+    site: Site,
+    settings: Settings,
+    site_name: str,
+    expected: str,
+) -> None:
+    site.site_name = site_name
+    site.save()
+    settings.WAGTAIL_SITE_NAME = "Fallback"
+
+    with meta_utils.set_request(RequestFactory().get("/")):
+        meta_site_name = page.get_meta_site_name()
+
+    assert meta_site_name == expected
+
+
+def test_site_name_without_any_source_is_left_out(
+    page: SimplePage,
+    site: Site,
+    settings: Settings,
+) -> None:
+    site.site_name = ""
+    site.save()
+    del settings.WAGTAIL_SITE_NAME
+
+    template = engines["django"].from_string('{% include "meta/meta.html" %}')
+
+    meta = page.as_meta(None)
+    html = template.render({"meta": meta})
+
+    assert meta.site_name == ""
+    assert "og:site_name" not in html
+
+
 def test_get_meta_twitter_type(page: SimplePage, image: Image) -> None:
     assert page.get_meta_twitter_type() == "summary"
 
@@ -330,11 +416,27 @@ def test_build_absolute_uri_without_site_raises(page: SimplePage, site: Site) ->
 
 
 def test_get_context(page: SimplePage) -> None:
-    context = page.get_context(RequestFactory().get("/"))
+    request = RequestFactory().get("/")
+
+    context = page.get_context(request)
 
     meta = context["meta"]
     assert meta.title == page.title
     assert meta.url == page.get_meta_url()
+    assert context["page"] is page
+    assert context["request"] is request
+
+
+def test_get_context_passes_route_arguments_on(site: Site, client: Client) -> None:
+    page = site.root_page.add_child(
+        instance=RoutableMetadataPage(title="Routable Page"),
+    )
+
+    response = client.get(f"{page.url}year/2024/")
+
+    assert response.status_code == 200  # noqa: PLR2004
+    assert response.context["route_kwargs"] == {"year": 2024}
+    assert "meta" in response.context
 
 
 JSON_LD_PATTERN = re.compile(

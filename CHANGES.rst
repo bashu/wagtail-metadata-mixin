@@ -1,6 +1,18 @@
 Changes
 -------
 
+3.1.4 (2026-12-16)
+~~~~~~~~~~~~~~~~~~
+
+* Fixed ``get_context()`` to accept the extra arguments Wagtail passes to it and pass
+  them on, so routable page routes that render with arguments no longer fail with
+  ``TypeError``.
+* Fixed the site name: an empty Wagtail site name now falls back to
+  ``WAGTAIL_SITE_NAME``, and when no name is set ``og:site_name`` is left out
+  instead of showing ``get_meta_site_name``.
+* Fixed ``article:modified_time`` and JSON-LD ``dateModified`` to come from the last
+  publication (``last_published_at``), so saving a draft no longer changes them.
+
 3.1.3 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
 

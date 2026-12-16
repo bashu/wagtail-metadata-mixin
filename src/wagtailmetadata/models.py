@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
@@ -137,20 +139,25 @@ class MetadataMixin(ModelMeta):
     def get_meta_schemaorg_type(self):
         return self.schemaorg_type or get_setting("SCHEMAORG_TYPE")
 
-    def get_meta_site_name(self):
+    def get_meta_site_name(self) -> str:
+        """Return the first non-empty site name: request site, page site, setting."""
         request = utils.get_request()
+
         if request:
             site = Site.find_for_request(request)
-            if isinstance(site, Site):
+
+            if isinstance(site, Site) and site.site_name:
                 return site.site_name
 
         if hasattr(self, "get_site"):
             site = self.get_site()
-            if isinstance(site, Site):
-                if bool(site.site_name) is True:
-                    return site.site_name
 
-        return settings.WAGTAIL_SITE_NAME
+            if isinstance(site, Site) and site.site_name:
+                return site.site_name
+
+        # An unset setting must not raise: django-meta would take the error as a
+        # sign that the value is a literal and print the method name instead.
+        return getattr(settings, "WAGTAIL_SITE_NAME", "") or ""
 
     def get_meta_og_type(self):
         return self.og_type or get_setting("FB_TYPE")
@@ -242,8 +249,14 @@ class MetadataMixin(ModelMeta):
         meta.__class__ = HtmlSafeMeta
         return meta
 
-    def get_context(self, request):
-        context = super().get_context(request)
+    def get_context(
+        self,
+        request: HttpRequest,
+        *args: Any,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Add the metadata object to the template context."""
+        context = super().get_context(request, *args, **kwargs)
         context[self.context_meta_name] = self.as_meta(request)
         return context
 
@@ -262,7 +275,7 @@ class MetadataPageMixin(MetadataMixin, models.Model):
 
     _metadata = {
         "published_time": "published_time",
-        "modified_time": "latest_revision_created_at",
+        "modified_time": "last_published_at",
         "expiration_time": "expire_at",
     }
 
@@ -274,7 +287,7 @@ class MetadataPageMixin(MetadataMixin, models.Model):
         "url": "get_meta_url",
         "author": "get_author_name",
         "datePublished": "published_time",
-        "dateModified": "latest_revision_created_at",
+        "dateModified": "last_published_at",
     }
 
     class Meta:

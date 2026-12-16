@@ -145,7 +145,7 @@ with a sensible default:
         "url": "get_meta_url",
         "author": "get_author_name",
         "datePublished": "published_time",
-        "dateModified": "latest_revision_created_at",
+        "dateModified": "last_published_at",
     }
 
 You can create your own schema, extending or overriding the default one, without having
