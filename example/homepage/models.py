@@ -21,5 +21,5 @@ class ArticlePage(MetadataPageMixin, Page):
     content_panels = [*Page.content_panels, FieldPanel("body")]
     promote_panels = Page.promote_panels + MetadataPageMixin.panels
 
-    def get_meta_description(self):
+    def get_meta_description(self) -> str:
         return self.search_description or Truncator(strip_tags(self.body)).words(20)
