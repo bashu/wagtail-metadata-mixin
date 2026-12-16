@@ -1,7 +1,7 @@
 Changes
 -------
 
-3.1.5 (unreleased)
+3.2.0 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
 
 * Fixed a relative ``META_DEFAULT_IMAGE`` to resolve against ``META_IMAGE_URL``
@@ -9,6 +9,9 @@ Changes
   page URL. Sites that relied on the old result, such as ``media/default.png``
   working on the home page, should use an absolute path like
   ``/media/default.png``.
+* Added the ``wagtailmetadata.W001`` system check, which warns when a page model
+  lists ``Page`` before ``MetadataPageMixin``, so ``meta`` never reaches the
+  template.
 
 3.1.4 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
