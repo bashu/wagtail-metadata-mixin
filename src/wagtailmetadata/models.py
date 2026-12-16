@@ -122,10 +122,19 @@ class MetadataMixin(ModelMeta):
     def get_meta_url(self):
         return False
 
-    def get_meta_image(self):
-        if bool(get_setting("DEFAULT_IMAGE")) is True:
-            return self.build_absolute_uri(get_setting("DEFAULT_IMAGE"))
-        return None
+    def get_meta_image(self) -> str | None:
+        """Return the absolute URL of META_DEFAULT_IMAGE, or None when it is unset."""
+        default_image = get_setting("DEFAULT_IMAGE")
+
+        if not default_image:
+            return None
+
+        # As in django-meta, a relative value is relative to META_IMAGE_URL,
+        # not to the page being rendered.
+        if not default_image.startswith(("http", "/")):
+            default_image = get_setting("IMAGE_URL") + default_image
+
+        return self.build_absolute_uri(default_image)
 
     def get_meta_image_width(self):
         return None

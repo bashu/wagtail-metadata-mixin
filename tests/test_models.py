@@ -150,12 +150,66 @@ def test_get_meta_image(page: SimplePage, image: Image) -> None:
     )
 
 
-def test_get_meta_image_with_settings(page: SimplePage, settings: Settings) -> None:
+def test_get_meta_image_without_default_image(page: SimplePage) -> None:
     assert page.get_meta_image() is None
 
-    settings.META_DEFAULT_IMAGE = "image.png"
 
-    assert page.get_meta_image() == page.build_absolute_uri("image.png")
+@pytest.mark.parametrize(
+    ("default_image", "image_url", "make_request", "expected"),
+    [
+        pytest.param(
+            "img/default.png",
+            "/static/",
+            lambda page: RequestFactory().get(page.url),
+            "http://testserver/static/img/default.png",
+            id="relative_with_request",
+        ),
+        pytest.param(
+            "img/default.png",
+            "/static/",
+            lambda page: None,
+            "{root_url}/static/img/default.png",
+            id="relative_without_request",
+        ),
+        pytest.param(
+            "/media/default.png",
+            "/static/",
+            lambda page: RequestFactory().get(page.url),
+            "http://testserver/media/default.png",
+            id="absolute_path",
+        ),
+        pytest.param(
+            "https://cdn.example.com/default.png",
+            "/static/",
+            lambda page: RequestFactory().get(page.url),
+            "https://cdn.example.com/default.png",
+            id="full_url",
+        ),
+        pytest.param(
+            "img/default.png",
+            "https://cdn.example.com/static/",
+            lambda page: RequestFactory().get(page.url),
+            "https://cdn.example.com/static/img/default.png",
+            id="cdn_image_url",
+        ),
+    ],
+)
+def test_get_meta_image_with_default_image(  # noqa: PLR0913, PLR0917
+    page: SimplePage,
+    site: Site,
+    settings: Settings,
+    default_image: str,
+    image_url: str,
+    make_request: Callable,
+    expected: str,
+) -> None:
+    settings.META_DEFAULT_IMAGE = default_image
+    settings.META_IMAGE_URL = image_url
+
+    with meta_utils.set_request(make_request(page)):
+        image = page.get_meta_image()
+
+    assert image == expected.format(root_url=site.root_url)
 
 
 @pytest.mark.parametrize(
