@@ -7,6 +7,9 @@ Changes
 * Fixed ``get_context()`` to accept the extra arguments Wagtail passes to it and pass
   them on, so routable page routes that render with arguments no longer fail with
   ``TypeError``.
+* Fixed the site name: an empty Wagtail site name now falls back to
+  ``WAGTAIL_SITE_NAME``, and when no name is set ``og:site_name`` is left out
+  instead of showing ``get_meta_site_name``.
 
 3.1.3 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~

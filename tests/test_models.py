@@ -10,6 +10,7 @@ from django.test import RequestFactory
 from django.utils import timezone
 
 import pytest
+from meta import utils as meta_utils
 from pytest_django.fixtures import Settings
 from wagtail.images.models import Image
 from wagtail.models import Site
@@ -262,6 +263,48 @@ def test_get_meta_site_name_with_settings(
     settings.WAGTAIL_SITE_NAME = "Site Name"
 
     assert page.get_meta_site_name() == "Site Name"
+
+
+@pytest.mark.parametrize(
+    ("site_name", "expected"),
+    [
+        pytest.param("Example", "Example", id="request_site_named"),
+        pytest.param("", "Fallback", id="request_site_unnamed"),
+    ],
+)
+def test_get_meta_site_name_with_request(
+    page: SimplePage,
+    site: Site,
+    settings: Settings,
+    site_name: str,
+    expected: str,
+) -> None:
+    site.site_name = site_name
+    site.save()
+    settings.WAGTAIL_SITE_NAME = "Fallback"
+
+    with meta_utils.set_request(RequestFactory().get("/")):
+        meta_site_name = page.get_meta_site_name()
+
+    assert meta_site_name == expected
+
+
+def test_site_name_without_any_source_is_left_out(
+    page: SimplePage,
+    site: Site,
+    settings: Settings,
+) -> None:
+    site.site_name = ""
+    site.save()
+    del settings.WAGTAIL_SITE_NAME
+
+    template = engines["django"].from_string('{% include "meta/meta.html" %}')
+
+    meta = page.as_meta(None)
+    html = template.render({"meta": meta})
+
+    assert meta.site_name == ""
+    assert "og:site_name" not in html
 
 
 def test_get_meta_twitter_type(page: SimplePage, image: Image) -> None:

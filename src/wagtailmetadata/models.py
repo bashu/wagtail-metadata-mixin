@@ -139,20 +139,25 @@ class MetadataMixin(ModelMeta):
     def get_meta_schemaorg_type(self):
         return self.schemaorg_type or get_setting("SCHEMAORG_TYPE")
 
-    def get_meta_site_name(self):
+    def get_meta_site_name(self) -> str:
+        """Return the first non-empty site name: request site, page site, setting."""
         request = utils.get_request()
+
         if request:
             site = Site.find_for_request(request)
-            if isinstance(site, Site):
+
+            if isinstance(site, Site) and site.site_name:
                 return site.site_name
 
         if hasattr(self, "get_site"):
             site = self.get_site()
-            if isinstance(site, Site):
-                if bool(site.site_name) is True:
-                    return site.site_name
 
-        return settings.WAGTAIL_SITE_NAME
+            if isinstance(site, Site) and site.site_name:
+                return site.site_name
+
+        # An unset setting must not raise: django-meta would take the error as a
+        # sign that the value is a literal and print the method name instead.
+        return getattr(settings, "WAGTAIL_SITE_NAME", "") or ""
 
     def get_meta_og_type(self):
         return self.og_type or get_setting("FB_TYPE")
