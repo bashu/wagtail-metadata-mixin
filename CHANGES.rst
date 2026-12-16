@@ -1,6 +1,14 @@
 Changes
 -------
 
+3.1.3 (2026-12-16)
+~~~~~~~~~~~~~~~~~~
+
+* Security: fixed stored XSS through JSON-LD when ``META_USE_JSON_LD_SCHEMA`` is on.
+  A page title, SEO title, search description or owner name containing ``</script>``
+  could inject a script into the page. The JSON-LD now escapes ``<``, ``>`` and ``&``
+  as JSON Unicode escapes and still parses to the same data.
+
 3.1.2 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
 
