@@ -2,14 +2,28 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.db import models
+from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
 from meta import utils
 from meta.models import ModelMeta
 from meta.settings import get_setting
+from meta.views import Meta
 from wagtail.admin.panels import FieldPanel
 from wagtail.images import get_image_model_string
 from wagtail.models import Site
+
+# JSON-LD is printed inside a <script> element without HTML escaping, so these
+# characters are written as JSON Unicode escapes, as Django's json_script does.
+JSON_SCRIPT_ESCAPES = {ord(char): f"\\u{ord(char):04X}" for char in "<>&"}
+
+
+class HtmlSafeMeta(Meta):
+    """django-meta's Meta whose JSON-LD is safe to embed in a <script> element."""
+
+    def as_json_ld(self) -> str:
+        """Return the JSON-LD with <, > and & escaped for use inside HTML."""
+        return super().as_json_ld().translate(JSON_SCRIPT_ESCAPES)
 
 
 class MetadataMixin(ModelMeta):
@@ -217,6 +231,16 @@ class MetadataMixin(ModelMeta):
                 )
 
         raise NotImplementedError
+
+    def as_meta(self, request: HttpRequest | None = None) -> HtmlSafeMeta:
+        """Build the metadata for templates, with HTML-safe JSON-LD."""
+        meta = super().as_meta(request)
+
+        # django-meta builds the Meta object itself and offers no way to choose
+        # its class. HtmlSafeMeta adds no state, so switching the class keeps
+        # everything else as it is.
+        meta.__class__ = HtmlSafeMeta
+        return meta
 
     def get_context(self, request):
         context = super().get_context(request)

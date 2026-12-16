@@ -1,5 +1,10 @@
+import json
+import re
+from collections.abc import Callable
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
+from django.template import engines
 from django.test import RequestFactory
 from django.utils import timezone
 
@@ -330,3 +335,85 @@ def test_get_context(page: SimplePage) -> None:
     meta = context["meta"]
     assert meta.title == page.title
     assert meta.url == page.get_meta_url()
+
+
+JSON_LD_PATTERN = re.compile(
+    r'<script type="application/ld\+json">(.*?)</script>',
+    re.DOTALL,
+)
+
+SCRIPT_BREAKOUT = "x</script><script>alert(1)</script> & co"
+
+
+def extract_json_ld(html: str) -> str:
+    """Return the text of the first JSON-LD block in the rendered HTML."""
+    return JSON_LD_PATTERN.search(html).group(1)
+
+
+def render_meta_html(page: SimplePage) -> str:
+    """Render the metadata tags of a page the way a project template includes them."""
+    request = RequestFactory().get(page.url)
+    template = engines["django"].from_string('{% include "meta/meta.html" %}')
+    return template.render(page.get_context(request), request)
+
+
+@pytest.mark.parametrize(
+    "set_field",
+    [
+        pytest.param(lambda page, value: setattr(page, "title", value), id="title"),
+        pytest.param(
+            lambda page, value: setattr(page, "seo_title", value),
+            id="seo_title",
+        ),
+        pytest.param(
+            lambda page, value: setattr(page, "search_description", value),
+            id="search_description",
+        ),
+        pytest.param(
+            lambda page, value: setattr(
+                page,
+                "owner",
+                get_user_model().objects.create(username="owner", first_name=value),
+            ),
+            id="owner_name",
+        ),
+    ],
+)
+def test_json_ld_cannot_break_out_of_script(
+    page: SimplePage,
+    set_field: Callable[[SimplePage, str], None],
+) -> None:
+    set_field(page, SCRIPT_BREAKOUT)
+
+    html = render_meta_html(page)
+
+    assert html.count("<script") == 1
+    assert html.count("</script>") == 1
+    assert not set("<>&") & set(extract_json_ld(html))
+
+
+def test_json_ld_parses_back_to_page_data(page: SimplePage) -> None:
+    page.title = "Tom & Jerry <b>live</b>"
+    page.search_description = "Cats > dogs & <i>mice</i>"
+    page.owner = get_user_model().objects.create(
+        username="owner",
+        first_name="A&B",
+        last_name="<Smith>",
+    )
+
+    data = json.loads(extract_json_ld(render_meta_html(page)))
+
+    assert data["name"] == "Tom & Jerry <b>live</b>"
+    assert data["headline"] == "Tom & Jerry <b>live</b>"
+    assert data["description"] == "Cats > dogs & <i>mice</i>"
+    assert data["author"] == "A&B <Smith>"
+    assert data["@context"] == "http://schema.org"
+    assert data["@type"] == page.get_meta_schemaorg_type()
+
+
+def test_json_ld_without_special_characters_is_plain_json(page: SimplePage) -> None:
+    page.search_description = "Plain description"
+
+    json_ld = extract_json_ld(render_meta_html(page))
+
+    assert json_ld == json.dumps(json.loads(json_ld))
